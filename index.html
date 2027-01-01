@@ -61,6 +61,16 @@ article p{color:var(--mute)}
 footer{position:relative;z-index:1;padding:24px clamp(16px,5vw,72px);border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 @media(max-width:900px){canvas{opacity:.28}}
 @media(max-width:640px){nav a{display:none}.stat{grid-template-columns:1fr;gap:4px}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:rgba(20,27,54,.9)}
+.tile strong{display:block;font:600 34px/1.2 var(--display);color:var(--signal);font-variant-numeric:tabular-nums}
+.tile p{font-size:14px}
+.tile small{display:block;color:var(--mute);font:400 12px var(--mono);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--signal)}
+.guess output{font:600 44px var(--display);color:var(--signal)}
+.guess .pill{justify-self:start}
+.guess{display:grid;gap:10px}
+body.quick #guess{display:none}
 body.quick canvas{display:none}
 body.quick section{min-height:0;max-width:760px;margin:0 auto;padding:40px 0 0}
 body.quick section:first-child{padding-top:96px}
@@ -74,7 +84,7 @@ body.quick main{padding-bottom:48px}
 <header>
   <b>Yatharth Anand</b>
   <nav aria-label="Sections">
-    <a href="#journey">Journey</a><a href="#impact">Impact</a><a href="#work">Work</a><a href="#contact">Contact</a>
+    <a href="#journey">Journey</a><a href="#impact">Impact</a><a href="#work">Work</a><a href="#live">Live</a><a href="#contact">Contact</a>
     <button class="pill" id="quick" aria-pressed="false">Quick view</button>
   </nav>
 </header>
@@ -95,6 +105,17 @@ body.quick main{padding-bottom:48px}
     <li><h3>Grofers (now Blinkit)</h3><p class="when">Assistant Manager · Apr 2019 – Aug 2021</p><p>Led a team of 5 analysts across pricing, customer savings and product performance.</p></li>
     <li><h3>Gartner, Data Analytics Lead</h3><p class="when">Aug 2021 – present · Gurgaon</p><p>Product KPIs, Power BI dashboards, forecasting, retention and AI adoption.</p></li>
   </ol>
+</section>
+
+<section id="guess" data-shape="text:?">
+  <h2>Guess before you <em>scroll</em></h2>
+  <p class="lead">I led a programme to win back disengaged clients. By how many percentage points do you think retention improved?</p>
+  <div class="guess">
+    <output id="guessOut" for="guessIn">5 points</output>
+    <input type="range" id="guessIn" min="1" max="25" value="5" aria-label="Your guess in percentage points">
+    <button class="pill" id="guessGo">Lock in my guess</button>
+    <p id="guessResult" aria-live="polite"></p>
+  </div>
 </section>
 
 <section id="impact" data-shape="text:1000+">
@@ -139,6 +160,16 @@ body.quick main{padding-bottom:48px}
   </article>
 </section>
 
+<section id="live" data-shape="noise">
+  <h2>Live <em>signals</em></h2>
+  <div class="tiles">
+    <div class="tile"><strong id="careerDays">0</strong><p>days in analytics, since April 2019</p><small id="careerClock"></small><small id="weekdays"></small></div>
+    <div class="tile"><strong id="gartnerDays">0</strong><p>of those days at Gartner, since August 2021</p></div>
+    <div class="tile"><strong id="visitors">…</strong><p id="visitorText">visitors so far</p><small id="visitorNote">Each browser is counted once.</small></div>
+    <div class="tile"><strong id="seconds">0s</strong><p>your visit, as data</p><small id="explored"></small><small id="stirred"></small></div>
+  </div>
+</section>
+
 <section id="ask" data-shape="text:?">
   <h2>Ask <em>me</em></h2>
   <div class="chips">
@@ -163,6 +194,7 @@ body.quick main{padding-bottom:48px}
 <script>
 const cv=document.getElementById('dots'),g=cv.getContext('2d');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const moved=new Set();
 let W,H,P=[],shape='noise',mx=-999,my=-999;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function area(){return W>900?{x:W*.54,y:H*.16,w:W*.42,h:H*.68}:{x:W*.05,y:H*.2,w:W*.9,h:H*.6}}
@@ -218,7 +250,7 @@ function draw(time){
     if(!still){
       p.x+=(p.tx-p.x)*.06;p.y+=(p.ty-p.y)*.06;
       const dx=p.x-mx,dy=p.y-my,q=dx*dx+dy*dy;
-      if(q<8100&&q>0){const f=(1-Math.sqrt(q)/90)*9/Math.sqrt(q);p.x+=dx*f;p.y+=dy*f}
+      if(q<8100&&q>0){moved.add(p);const f=(1-Math.sqrt(q)/90)*9/Math.sqrt(q);p.x+=dx*f;p.y+=dy*f}
     }
     g.fillStyle=col[p.c];
     g.fillRect(p.x+Math.sin(time/900+p.ph)*amp,p.y+Math.cos(time/1100+p.ph)*amp,2.4,2.4);
@@ -258,7 +290,48 @@ addEventListener('scroll',track,{passive:true});
 addEventListener('resize',size);
 addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
 addEventListener('pointerleave',()=>{mx=my=-999});
-size();track();
+
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-IN');
+const CAREER=new Date(2019,3,1), GARTNER=new Date(2021,7,1), DAY=864e5, opened=Date.now(), seen=new Set();
+const pad=n=>String(n).padStart(2,'0');
+function weekdays(from,to){let n=0;for(const d=new Date(from);d<=to;d.setDate(d.getDate()+1))if(d.getDay()%6)n++;return n}
+function tick(){
+  const now=new Date(), ms=now-CAREER, days=Math.floor(ms/DAY), left=Math.floor(ms%DAY/1000);
+  $('careerDays').textContent=fmt(days);
+  $('careerClock').textContent=`+ ${pad(Math.floor(left/3600))}h ${pad(Math.floor(left/60)%60)}m ${pad(left%60)}s and counting`;
+  $('gartnerDays').textContent=fmt(Math.floor((now-GARTNER)/DAY));
+  $('seconds').textContent=Math.round((Date.now()-opened)/1000)+'s';
+  if(current)seen.add(current.id);
+  $('explored').textContent=`${Math.round(seen.size/sections.length*100)}% of the story explored`;
+  $('stirred').textContent=`${fmt(moved.size)} dots moved by you`;
+}
+$('weekdays').textContent=`about ${fmt(weekdays(CAREER,new Date()))} weekdays, holidays included`;
+$('live').dataset.shape='text:'+Math.floor((Date.now()-CAREER)/DAY);
+
+const guessIn=$('guessIn');
+guessIn.addEventListener('input',()=>$('guessOut').textContent=guessIn.value+(guessIn.value==='1'?' point':' points'));
+$('guessGo').addEventListener('click',()=>{
+  const off=Math.abs(guessIn.value-9);
+  $('guessResult').textContent='The answer is about 9 points. '+(off===0?'Spot on. You read signals well.':off<=2?'Very close.':guessIn.value<9?'It did better than you expected.':'A bit optimistic, but I like the ambition.');
+  form('text:+9');
+});
+
+// free counter service; only the live site adds to the count
+async function countVisit(){
+  const api='https://abacus.jasoncameron.dev', key='signal-from-noise-portfolio/visitors';
+  let mine=null;try{mine=localStorage.getItem('visitorNo')}catch(e){}
+  const add=!mine&&location.hostname.endsWith('github.io');
+  try{
+    const r=await fetch(`${api}/${add?'hit':'get'}/${key}`);
+    if(!r.ok)throw 0;
+    const {value}=await r.json();
+    if(add){mine=value;try{localStorage.setItem('visitorNo',value)}catch(e){}}
+    $('visitors').textContent=fmt(value);
+    if(mine)$('visitorText').textContent=`visitors so far. You were number ${fmt(Number(mine))}.`;
+  }catch(e){$('visitors').textContent='–';$('visitorNote').textContent='The counter is unavailable right now.'}
+}
+countVisit();
+size();track();tick();setInterval(tick,1000);
 if(!still)requestAnimationFrame(loop);
 document.fonts&&document.fonts.ready.then(()=>form(shape));
 </script>
