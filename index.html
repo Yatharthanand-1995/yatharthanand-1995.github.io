@@ -7,115 +7,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-<style>
-/* layout: story column on the left, particle "chart" on the right; single dark theme by choice */
-:root{
-  --ink:#0d1226; --panel:#141b36; --line:#2a345c; --text:#eceef8; --mute:#9aa3c4; --signal:#ffb547; --cool:#6fd6c9;
-  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
-  color-scheme:dark;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--ink);color:var(--text);font:400 16px/1.6 var(--body)}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--cool);outline-offset:3px}
-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-header{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px clamp(16px,5vw,72px);background:var(--ink);border-bottom:1px solid var(--line)}
-header b{font:600 18px var(--display)}
-nav{display:flex;gap:18px;align-items:center;font-size:14px}
-nav a{text-decoration:none;color:var(--mute)}
-nav a:hover{color:var(--text)}
-button{font:inherit;color:inherit;background:none;cursor:pointer}
-.pill{border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px}
-.pill:hover,.pill[aria-pressed="true"]{border-color:var(--signal);color:var(--signal)}
-main{position:relative;z-index:1;padding:0 clamp(16px,5vw,72px)}
-section{min-height:88vh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:96px 0 48px;max-width:min(580px,100%);scroll-margin-top:0}
-@media(min-width:901px){section{max-width:46vw}}
-h1{font:400 clamp(40px,5.6vw,76px)/1.04 var(--display);text-wrap:balance}
-h1 em,h2 em{font-style:normal;color:var(--signal)}
-h2{font:600 clamp(28px,3.4vw,42px)/1.15 var(--display);text-wrap:balance}
-h3{font:600 19px/1.3 var(--display)}
-.lead{font-size:18px;color:var(--mute);max-width:52ch}
-.hint{font:400 13px var(--mono);color:var(--mute)}
-ol.path{list-style:none;border-left:2px solid var(--line)}
-ol.path li{position:relative;padding:0 0 22px 22px}
-ol.path li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--signal)}
-ol.path li:last-child{padding-bottom:0}
-ol.path p{color:var(--mute);font-size:15px}
-.when{font:400 13px var(--mono);color:var(--cool)!important}
-.contact a{overflow-wrap:anywhere}
-.stats{display:grid;gap:10px}
-.stat{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:16px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:rgba(20,27,54,.9)}
-.stat strong{font:600 28px/1.1 var(--display);color:var(--signal);font-variant-numeric:tabular-nums}
-.stat span{font-size:15px}
-.stat small{display:block;color:var(--mute);font-size:13px}
-.stat:hover,.stat[aria-pressed="true"]{border-color:var(--signal)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.group{display:grid;gap:8px}
-.group h3{font:500 14px var(--body);color:var(--mute)}
-.chips span{border:1px solid var(--line);border-radius:6px;padding:5px 11px;background:var(--panel);font-size:14px}
-article{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px}
-article p{color:var(--mute)}
-.answer{border-left:3px solid var(--signal);padding:4px 0 4px 16px;min-height:5em}
-.contact{display:grid;gap:8px}
-footer{position:relative;z-index:1;padding:24px clamp(16px,5vw,72px);border-top:1px solid var(--line);color:var(--mute);font-size:13px}
-@media(max-width:900px){canvas{opacity:.28}}
-@media(max-width:640px){nav a{display:none}.stat{grid-template-columns:1fr;gap:4px}}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.tile{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:rgba(20,27,54,.9)}
-.tile strong{display:block;font:600 34px/1.2 var(--display);color:var(--signal);font-variant-numeric:tabular-nums}
-.tile p{font-size:14px}
-.tile small{display:block;color:var(--mute);font:400 12px var(--mono);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--signal)}
-.guess output{font:600 44px var(--display);color:var(--signal)}
-.guess .pill{justify-self:start}
-.guess{display:grid;gap:10px}
-body.quick #guess{display:none}
-body.quick canvas{display:none}
-body.quick section{min-height:0;max-width:760px;margin:0 auto;padding:40px 0 0}
-body.quick section:first-child{padding-top:96px}
-body.quick .hint,body.quick #ask{display:none}
-body.quick main{padding-bottom:48px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+<link rel="stylesheet" href="css/styles.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <canvas id="dots" aria-hidden="true"></canvas>
 <header>
   <b>Yatharth Anand</b>
-  <nav aria-label="Sections">
-    <a href="#journey">Journey</a><a href="#impact">Impact</a><a href="#work">Work</a><a href="#live">Live</a><a href="#contact">Contact</a>
-    <button class="pill" id="quick" aria-pressed="false">Quick view</button>
+  <nav aria-label="Views">
+    <a href="#/story">Story</a><a href="#/retention">Retention<span class="wide"> lab</span></a><a href="#/product">Product<span class="wide"> lab</span></a><a href="#/data">Data<span class="wide"> lab</span></a><a href="#/resume">Resume</a>
   </nav>
 </header>
 
 <main>
+<div class="view on" id="view-story">
+<div class="story-col">
 <section id="top" data-shape="noise">
   <h1>I turn messy data into <em>decisions.</em></h1>
   <p class="lead">Data Analytics Lead at Gartner with 7+ years in analytics. I build forecasts, pricing logic and programmes that teams act on, and I care who is accountable when AI gets it wrong.</p>
-  <p class="hint">Scroll to watch the noise become a signal. Move your cursor to stir it.</p>
+  <p class="row"><a class="pill primary" href="#/retention">Explore the labs</a><a class="pill" href="#/resume">Resume in 1 minute</a></p>
+  <p class="hint">Don't read my skills, run them. Or scroll to watch the noise become a signal.</p>
 </section>
 
 <section id="journey" data-shape="signal">
   <h2>From circuits to <em>decisions</em></h2>
+  <label class="hint" for="year">Scrub through the years: <span id="yearOut">all</span></label>
+  <input type="range" id="year" min="2013" max="2027" value="2027" aria-label="Year">
   <ol class="path">
-    <li><h3>B.Tech, Electronics and Communication</h3><p class="when">Shaheed Bhagat Singh State Technical Campus, Ferozepur · 2013–2017</p><p>First Division with Distinction. Mathematics, programming and systems thinking.</p></li>
-    <li><h3>Telematics training, JCB India</h3><p>Studied how devices in machines send location and performance data.</p></li>
-    <li><h3>MBA, Finance and Marketing</h3><p class="when">Rukmini Devi Institute of Advanced Studies (GGSIP University) · 2017–2019</p><p>Learned how organisations turn information into commercial decisions.</p></li>
-    <li><h3>Grofers (now Blinkit)</h3><p class="when">Assistant Manager · Apr 2019 – Aug 2021</p><p>Led a team of 5 analysts across pricing, customer savings and product performance.</p></li>
-    <li><h3>Gartner, Data Analytics Lead</h3><p class="when">Aug 2021 – present · Gurgaon</p><p>Product KPIs, Power BI dashboards, forecasting, retention and AI adoption.</p></li>
+    <li data-from="2013" data-to="2017"><h3>B.Tech, Electronics and Communication</h3><p class="when">Shaheed Bhagat Singh State Technical Campus, Ferozepur · 2013–2017</p><p>First Division with Distinction. Mathematics, programming and systems thinking.</p></li>
+    <li data-from="2017" data-to="2017"><h3>Telematics training, JCB India</h3><p>Studied how devices in machines send location and performance data.</p></li>
+    <li data-from="2017" data-to="2019"><h3>MBA, Finance and Marketing</h3><p class="when">Rukmini Devi Institute of Advanced Studies (GGSIP University) · 2017–2019</p><p>Learned how organisations turn information into commercial decisions.</p></li>
+    <li data-from="2019" data-to="2021"><h3>Grofers (now Blinkit)</h3><p class="when">Assistant Manager · Apr 2019 – Aug 2021</p><p>Led a team of 5 analysts across pricing, customer savings and product performance.</p></li>
+    <li data-from="2021" data-to="2027"><h3>Gartner, Data Analytics Lead</h3><p class="when">Aug 2021 – present · Gurgaon</p><p>Product KPIs, Power BI dashboards, forecasting, retention and AI adoption.</p></li>
   </ol>
-</section>
-
-<section id="guess" data-shape="text:?">
-  <h2>Guess before you <em>scroll</em></h2>
-  <p class="lead">I led a programme to win back disengaged clients. By how many percentage points do you think retention improved?</p>
-  <div class="guess">
-    <output id="guessOut" for="guessIn">5 points</output>
-    <input type="range" id="guessIn" min="1" max="25" value="5" aria-label="Your guess in percentage points">
-    <button class="pill" id="guessGo">Lock in my guess</button>
-    <p id="guessResult" aria-live="polite"></p>
-  </div>
 </section>
 
 <section id="impact" data-shape="text:1000+">
@@ -127,6 +51,7 @@ body.quick main{padding-bottom:48px}
     <button class="stat" data-shape="text:200+" aria-pressed="false"><strong>200+ hrs</strong><span>saved a year through process automation, with manual report preparation down about 40%<small>Gartner</small></span></button>
     <button class="stat" data-shape="text:₹70L" aria-pressed="false"><strong>₹60–70L</strong><span>cut from annual losses with near-expiry pricing logic<small>Grofers</small></span></button>
     <button class="stat" data-shape="text:10%+" aria-pressed="false"><strong>10%+</strong><span>customer savings at checkout through Savings Genie, without hurting margins<small>Grofers</small></span></button>
+    <button class="stat" data-shape="text:~90%" aria-pressed="false"><strong>~90%</strong><span>better awareness of market competitiveness, through a monthly pricing intelligence dashboard<small>Grofers</small></span></button>
   </div>
 </section>
 
@@ -179,8 +104,157 @@ body.quick main{padding-bottom:48px}
   </div>
   <p class="answer" id="answer" aria-live="polite">I connect the technical and the commercial. An engineering degree, an MBA and analytics work in e-commerce and research advisory let me build the model and explain the decision.</p>
 </section>
+</div>
+</div>
 
-<section id="contact" data-shape="text:Hello">
+<div class="view lab-view" id="view-retention">
+<div class="bench">
+  <div class="lab-head">
+    <h2>Which clients are <em>drifting away?</em></h2>
+    <p class="lead">Every dot is a client. Each column is one month. Switch on what a team could do and see who stays.</p>
+    <span class="made-up">Illustrative data, not from Gartner or Grofers</span>
+  </div>
+  <div class="stage">
+    <div class="stage-title"><span>Clients still active</span><span>teal = saved by your actions</span></div>
+    <div class="plot" id="retentionPlot" role="img" aria-label="Dot chart of client retention over twelve months"></div>
+    <div class="stage-foot"><span>month 0</span><span>month 6</span><span>month 12</span></div>
+  </div>
+  <div class="lab-body">
+    <div class="step">
+      <h3>First, a guess</h3>
+      <p>I led a programme to win back disengaged clients. By how many percentage points did retention improve?</p>
+      <output id="guessOut" class="big" for="guessIn">5 points</output>
+      <input type="range" id="guessIn" min="1" max="25" value="5" aria-label="your guess">
+      <p class="row"><button class="pill" id="guessGo">Lock in my guess</button></p>
+      <p id="guessResult" aria-live="polite"></p>
+    </div>
+    <div class="step">
+      <h3>Now run the programme</h3>
+      <div class="row">
+        <button class="pill" data-lever="warn" aria-pressed="false">Early warning</button>
+        <button class="pill" data-lever="outreach" aria-pressed="false">Sales and service outreach</button>
+        <button class="pill" data-lever="auto" aria-pressed="false">Automation</button>
+      </div>
+      <label class="hint" for="month">Move through the year</label>
+      <input type="range" id="month" min="0" max="12" value="12" aria-label="month">
+      <div aria-live="polite"><div class="big" id="retNow">72%</div><p id="retText"></p></div>
+      <p id="retInsight"></p>
+    </div>
+    <div class="proof">
+      <h3>How I did this for real</h3>
+      <p>At Gartner I led Engaging the Unengaged, bringing sales, service and automation teams around an early-warning framework. It contributed to about 9 points of client retention and was named Program of the Year 2025.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="view lab-view" id="view-product">
+<div class="bench">
+  <div class="lab-head">
+    <h2>You are the <em>product data.</em></h2>
+    <p class="lead">This visit is being measured in your browser only. Nothing here is sent anywhere. Watch yourself move down the funnel.</p>
+    <span class="made-up">Illustrative data, not from Gartner or Grofers</span>
+  </div>
+  <div class="stage">
+    <div class="stage-title"><span id="productTitle">Your visit as a funnel</span></div>
+    <div class="plot" id="productPlot"><div class="overlay" id="productLabels"></div></div>
+  </div>
+  <div class="lab-body">
+    <div class="step">
+      <h3>Your funnel</h3>
+      <p id="funnelText" aria-live="polite"></p>
+      <ul class="events" id="events" aria-label="Your latest events"></ul>
+    </div>
+    <div class="step">
+      <h3>Pick a North Star</h3>
+      <div class="row">
+        <button class="pill" data-star="teams" aria-pressed="false">Weekly active teams</button>
+        <button class="pill" data-star="clients" aria-pressed="false">Retained clients</button>
+        <button class="pill" data-star="insight" aria-pressed="false">Time to insight</button>
+      </div>
+      <p id="starWhy">The tree shows what has to move for that number to move.</p>
+      <div class="row"><button class="pill" data-mode="funnel" aria-pressed="true">Show funnel</button><button class="pill" data-mode="tree" aria-pressed="false" disabled>Show KPI tree</button></div>
+    </div>
+    <div class="proof">
+      <h3>How I do this for real</h3>
+      <p>I partner with product teams at Gartner to define KPIs, success and lifecycle metrics and measurement frameworks, and turn them into Power BI dashboards on engagement and adoption.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="view lab-view" id="view-data">
+<div class="bench">
+  <div class="lab-head">
+    <h2>From mess to <em>decision.</em></h2>
+    <p class="lead">Take one extract through the four stages, then use it to price stock that is about to expire.</p>
+    <span class="made-up">Illustrative data, not from Gartner or Grofers</span>
+  </div>
+  <div class="stage">
+    <div class="stage-title"><span id="dataTitle">Raw extract</span></div>
+    <div class="plot" id="dataPlot" role="img" aria-label="Dots showing the data at each stage"></div>
+    <div class="stage-foot"><span id="dataFoot">step 1 of 4</span></div>
+  </div>
+  <div class="lab-body">
+    <div class="step">
+      <h3>Build the pipeline</h3>
+      <div class="row">
+        <button class="pill" data-step="0" aria-pressed="true">1. Raw</button>
+        <button class="pill" data-step="1" aria-pressed="false">2. Clean</button>
+        <button class="pill" data-step="2" aria-pressed="false">3. Model</button>
+        <button class="pill" data-step="3" aria-pressed="false">4. Dashboard</button>
+      </div>
+      <p id="stepText" aria-live="polite"></p>
+    </div>
+    <div class="step">
+      <h3>Now make a pricing call</h3>
+      <p>100 units expire soon. Each cost ₹60 and normally sells for ₹100. How deep should the discount be?</p>
+      <output id="discountOut" class="big" for="discount">0% off</output>
+      <input type="range" id="discount" min="0" max="70" value="0" aria-label="discount">
+      <div aria-live="polite"><div class="big" id="profit">−₹2,500</div><p id="profitText">result. Too much stock still expires on the shelf.</p></div>
+    </div>
+    <div class="proof">
+      <h3>How I did this for real</h3>
+      <p>Near-expiry pricing logic at Grofers cut annual losses by ₹60–70 lakh. At Gartner, SQL to Power BI automation cut manual preparation about 40% and saves 200+ hours a year.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="view" id="view-resume">
+<div class="resume">
+  <section><h2>Yatharth Anand</h2><p>Data Analytics Lead · Product Analytics · AI and Analytics Strategy</p>
+    <p><a href="mailto:yatharth.anand@hotmail.com">yatharth.anand@hotmail.com</a> · <a href="https://www.linkedin.com/in/yatharth-anand-150056a7" target="_blank" rel="noopener">linkedin.com/in/yatharth-anand-150056a7</a></p>
+    <p>7+ years across product analytics, business intelligence, analytics strategy, automation and AI-enabled decision support.</p>
+    <p class="row no-print"><button class="pill" id="print">Print or save as PDF</button></p></section>
+  <section><h3>Data Analytics Lead, Gartner</h3><span class="when">Aug 2021 – present · Gurgaon</span><ul>
+    <li>Define product KPIs, success and lifecycle metrics and measurement frameworks with product teams.</li>
+    <li>Own analytics end to end: requirements, SQL, validation, Power BI, automation and stakeholder communication.</li>
+    <li>Led Engaging the Unengaged: about 9 points of client retention; Program of the Year 2025.</li>
+    <li>Forecasting and target-setting frameworks supporting 1,000+ associates.</li>
+    <li>Manual preparation down about 40%; 200+ hours saved a year.</li>
+    <li>Champion Gen-AI use cases with Microsoft Copilot and Genei; mentor team members.</li></ul></section>
+  <section><h3>Assistant Manager, Grofers (now Blinkit)</h3><span class="when">Apr 2019 – Aug 2021</span><ul>
+    <li>Managed a team of 5 analysts across pricing, customer savings and product performance.</li>
+    <li>Savings Genie: customers saved 10%+ while supporting order value and margin.</li>
+    <li>Near-expiry pricing logic: ₹60–70 lakh less in annual losses.</li>
+    <li>Competitive intelligence dashboard: about 90% better awareness of market competitiveness.</li></ul></section>
+  <section><h3>Skills</h3><p>Product analytics, retention analytics, KPI frameworks, forecasting, statistical analysis · Power BI, DAX, SQL, data modelling, Excel · Generative AI, workflow automation · Python, FastAPI, React, TypeScript</p></section>
+  <section><h3>Education</h3><p>MBA, Finance and Marketing, Rukmini Devi Institute of Advanced Studies (GGSIP University), 2017–2019</p><p>B.Tech, Electronics and Communication, Shaheed Bhagat Singh State Technical Campus, 2013–2017</p></section>
+  <section><h3>Projects and courses</h3><ul>
+    <li>Six-agent stock scoring platform with five-year point-in-time backtesting, built to be explainable.</li>
+    <li>Chrome extension for completing government forms in regional languages.</li>
+    <li>DeepLearning.AI: Prompt Engineering for Developers, LangChain: Chat with Your Data, AI Python for Beginners.</li></ul></section>
+</div>
+</div>
+
+<div class="found" id="found" hidden aria-live="polite">
+  <h3>What you found</h3>
+  <ul></ul>
+  <a class="pill primary" href="#contact">Talk to me about it</a>
+</div>
+
+<section id="contact" class="shell-block" data-shape="text:Hello">
   <h2>Let's <em>talk</em></h2>
   <p class="lead">I am interested in AI product and technology strategy, where data protection, reliability and accountability are built into product decisions.</p>
   <div class="contact">
@@ -190,150 +264,6 @@ body.quick main{padding-bottom:48px}
 </section>
 </main>
 <footer>Yatharth Anand</footer>
-
-<script>
-const cv=document.getElementById('dots'),g=cv.getContext('2d');
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const moved=new Set();
-let W,H,P=[],shape='noise',mx=-999,my=-999;
-const rnd=(a,b)=>a+Math.random()*(b-a);
-function area(){return W>900?{x:W*.54,y:H*.16,w:W*.42,h:H*.68}:{x:W*.05,y:H*.2,w:W*.9,h:H*.6}}
-function targets(s,n){
-  const a=area(),out=[];
-  if(s==='signal'){
-    for(let i=0;i<n;i++){
-      const node=i%3===0, k=node?Math.floor(Math.random()*5)/4:Math.random();
-      const x=a.x+k*a.w, y=a.y+a.h*(.88-.72*k)+Math.sin(k*11)*a.h*.05;
-      const r=node?Math.sqrt(Math.random())*18:rnd(0,4), t=rnd(0,7);
-      out.push([x+Math.cos(t)*r,y+Math.sin(t)*r,1]);
-    }
-  }else if(s==='clusters'){
-    const c=[[.28,.25],[.74,.33],[.3,.73],[.72,.77]],R=Math.min(a.w,a.h)*.17;
-    for(let i=0;i<n;i++){
-      const k=i%4,r=Math.sqrt(Math.random())*R,t=rnd(0,7);
-      out.push([a.x+c[k][0]*a.w+Math.cos(t)*r,a.y+c[k][1]*a.h+Math.sin(t)*r,k<3?1:2]);
-    }
-  }else if(s==='grid'){
-    const cols=Math.ceil(Math.sqrt(n)),sz=Math.min(a.w,a.h);
-    for(let i=0;i<n;i++)out.push([a.x+(a.w-sz)/2+(i%cols)/cols*sz,a.y+(a.h-sz)/2+Math.floor(i/cols)/cols*sz,(i%cols+Math.floor(i/cols))%9===0?1:0]);
-  }else if(s.startsWith('text:')){
-    const str=s.slice(5),o=document.createElement('canvas'),w=o.width=Math.round(a.w),h=o.height=Math.round(a.h),c=o.getContext('2d');
-    let f=Math.min(h*.7,260);c.font=`700 ${f}px Arial, sans-serif`;
-    f=Math.min(f,f*w*.94/c.measureText(str).width);
-    c.font=`700 ${f}px Arial, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(str,w/2,h/2);
-    const d=c.getImageData(0,0,w,h).data,pts=[];
-    for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4)if(d[(y*w+x)*4+3]>128)pts.push([x,y]);
-    for(let i=0;i<n;i++){const p=pts[Math.floor(i*pts.length/n)]||[w/2,h/2];out.push([a.x+p[0],a.y+p[1],1])}
-  }else{
-    for(let i=0;i<n;i++)out.push([rnd(0,W),rnd(0,H),Math.random()<.06?1:0]);
-  }
-  return out;
-}
-function form(s){
-  shape=s;
-  const t=targets(s,P.length);
-  P.forEach((p,i)=>{p.tx=t[i][0];p.ty=t[i][1];p.c=t[i][2];if(still){p.x=p.tx;p.y=p.ty}});
-  if(still)draw(0);
-}
-function size(){
-  const d=Math.min(devicePixelRatio||1,2);
-  W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
-  const n=W>900?1100:500;
-  while(P.length<n)P.push({x:rnd(0,W),y:rnd(0,H),ph:rnd(0,7)});
-  P.length=n;form(shape);
-}
-const col=['#55618f','#ffb547','#6fd6c9'];
-function draw(time){
-  g.clearRect(0,0,W,H);
-  const amp=still?0:(shape==='noise'?14:1.8);
-  for(const p of P){
-    if(!still){
-      p.x+=(p.tx-p.x)*.06;p.y+=(p.ty-p.y)*.06;
-      const dx=p.x-mx,dy=p.y-my,q=dx*dx+dy*dy;
-      if(q<8100&&q>0){moved.add(p);const f=(1-Math.sqrt(q)/90)*9/Math.sqrt(q);p.x+=dx*f;p.y+=dy*f}
-    }
-    g.fillStyle=col[p.c];
-    g.fillRect(p.x+Math.sin(time/900+p.ph)*amp,p.y+Math.cos(time/1100+p.ph)*amp,2.4,2.4);
-  }
-}
-function loop(t){draw(t);requestAnimationFrame(loop)}
-
-const sections=[...document.querySelectorAll('section')];
-let current=null;
-function track(){
-  let best=sections[0];
-  for(const s of sections)if(s.getBoundingClientRect().top<innerHeight*.5)best=s;
-  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)best=sections.at(-1);
-  if(best!==current){
-    current=best;
-    const picked=best.querySelector('.stat[aria-pressed="true"]');
-    form((picked||best).dataset.shape);
-  }
-}
-function press(list,on){list.forEach(b=>b.setAttribute('aria-pressed',b===on))}
-const stats=[...document.querySelectorAll('.stat')];
-stats.forEach(b=>b.addEventListener('click',()=>{press(stats,b);form(b.dataset.shape)}));
-const answers={
-  why:'I connect the technical and the commercial. An engineering degree, an MBA and analytics work in e-commerce and research advisory let me build the model and explain the decision.',
-  best:'Engaging the Unengaged. It got sales, service and automation teams working from one early-warning view, lifted retention by 9 points and was named Program of the Year in 2025.',
-  next:'AI product and technology strategy: helping organisations adopt AI with data protection, reliability and accountability built in from the start.'
-};
-const qs=[...document.querySelectorAll('[data-q]')];
-qs.forEach(b=>b.addEventListener('click',()=>{press(qs,b);document.getElementById('answer').textContent=answers[b.dataset.q]}));
-const quick=document.getElementById('quick');
-quick.addEventListener('click',()=>{
-  const on=document.body.classList.toggle('quick');
-  quick.setAttribute('aria-pressed',on);quick.textContent=on?'Story view':'Quick view';
-  scrollTo({top:0,behavior:'instant'});current=null;track();
-});
-addEventListener('scroll',track,{passive:true});
-addEventListener('resize',size);
-addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
-addEventListener('pointerleave',()=>{mx=my=-999});
-
-const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-IN');
-const CAREER=new Date(2019,3,1), GARTNER=new Date(2021,7,1), DAY=864e5, opened=Date.now(), seen=new Set();
-const pad=n=>String(n).padStart(2,'0');
-function weekdays(from,to){let n=0;for(const d=new Date(from);d<=to;d.setDate(d.getDate()+1))if(d.getDay()%6)n++;return n}
-function tick(){
-  const now=new Date(), ms=now-CAREER, days=Math.floor(ms/DAY), left=Math.floor(ms%DAY/1000);
-  $('careerDays').textContent=fmt(days);
-  $('careerClock').textContent=`+ ${pad(Math.floor(left/3600))}h ${pad(Math.floor(left/60)%60)}m ${pad(left%60)}s and counting`;
-  $('gartnerDays').textContent=fmt(Math.floor((now-GARTNER)/DAY));
-  $('seconds').textContent=Math.round((Date.now()-opened)/1000)+'s';
-  if(current)seen.add(current.id);
-  $('explored').textContent=`${Math.round(seen.size/sections.length*100)}% of the story explored`;
-  $('stirred').textContent=`${fmt(moved.size)} dots moved by you`;
-}
-$('weekdays').textContent=`about ${fmt(weekdays(CAREER,new Date()))} weekdays, holidays included`;
-$('live').dataset.shape='text:'+Math.floor((Date.now()-CAREER)/DAY);
-
-const guessIn=$('guessIn');
-guessIn.addEventListener('input',()=>$('guessOut').textContent=guessIn.value+(guessIn.value==='1'?' point':' points'));
-$('guessGo').addEventListener('click',()=>{
-  const off=Math.abs(guessIn.value-9);
-  $('guessResult').textContent='The answer is about 9 points. '+(off===0?'Spot on. You read signals well.':off<=2?'Very close.':guessIn.value<9?'It did better than you expected.':'A bit optimistic, but I like the ambition.');
-  form('text:+9');
-});
-
-// free counter service; only the live site adds to the count
-async function countVisit(){
-  const api='https://abacus.jasoncameron.dev', key='signal-from-noise-portfolio/visitors';
-  let mine=null;try{mine=localStorage.getItem('visitorNo')}catch(e){}
-  const add=!mine&&location.hostname.endsWith('github.io');
-  try{
-    const r=await fetch(`${api}/${add?'hit':'get'}/${key}`);
-    if(!r.ok)throw 0;
-    const {value}=await r.json();
-    if(add){mine=value;try{localStorage.setItem('visitorNo',value)}catch(e){}}
-    $('visitors').textContent=fmt(value);
-    if(mine)$('visitorText').textContent=`visitors so far. You were number ${fmt(Number(mine))}.`;
-  }catch(e){$('visitors').textContent='–';$('visitorNote').textContent='The counter is unavailable right now.'}
-}
-countVisit();
-size();track();tick();setInterval(tick,1000);
-if(!still)requestAnimationFrame(loop);
-document.fonts&&document.fonts.ready.then(()=>form(shape));
-</script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
