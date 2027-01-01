@@ -61,11 +61,14 @@ const shapes = {
     });
   },
 
-  // five bars, narrowing; lit once the visitor reaches that step
+  // five solid bars, narrowing; amber once the visitor reaches that step
   funnel(n, w, h, { reached }) {
+    const bh = h / reached.length, tall = bh * .74;
+    const widths = reached.map((_, i) => w * (1 - i * .15)), all = widths.reduce((a, b) => a + b, 0);
     return share(n, reached.map((on, i) => {
-      const bw = w * (1 - i * .16), bh = h / reached.length;
-      return { weight: bw, point: () => box((w - bw) / 2, i * bh + bh * .18, bw, bh * .64, on ? 1 : 3) };
+      const bw = widths[i], count = Math.round(n * bw / all);
+      const rows = Math.max(2, Math.round(Math.sqrt(count * tall / bw))), cols = Math.ceil(count / rows);
+      return { weight: bw, point: k => [(w - bw) / 2 + (Math.floor(k / rows) % cols + .5) / cols * bw, i * bh + (bh - tall) / 2 + (k % rows + .5) / rows * tall, on ? 1 : 0] };
     }));
   },
 

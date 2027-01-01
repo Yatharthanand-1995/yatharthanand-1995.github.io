@@ -4,7 +4,7 @@ import { targets } from './shapes.js';
 const cv = document.getElementById('dots'), g = cv.getContext('2d');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const colours = ['#55618f', '#ffb547', '#6fd6c9', 'rgba(85,97,143,.22)'];
-let W = 0, H = 0, P = [], spec = { type: 'noise' }, stage = null, ox = 0, oy = 0, mx = -999, my = -999;
+let W = 0, H = 0, P = [], spec = { type: 'noise' }, stage = null, ox = 0, oy = 0, mx = -999, my = -999, holes = [];
 export const moved = new Set();
 
 function area() {
@@ -19,8 +19,9 @@ function aim() {
   const t = targets(spec, P.length, a.w, a.h, { x: a.x, y: a.y, W, H });
   P.forEach((p, i) => { p.tx = t[i][0]; p.ty = t[i][1]; p.c = t[i][2]; });
 }
-export function show(next, el = null) {
-  spec = next; stage = el; aim();
+// holes: labels the dots must not be drawn over
+export function show(next, el = null, labels = []) {
+  spec = next; stage = el; holes = labels; aim();
 }
 function size() {
   const d = Math.min(devicePixelRatio || 1, 2);
@@ -33,6 +34,7 @@ function draw(time) {
   g.clearRect(0, 0, W, H);
   if (stage) { const a = area(); ox = a.x; oy = a.y; } // follow the box as the page scrolls
   const amp = still ? 0 : stage ? .5 : spec.type === 'noise' ? 14 : 1.8;
+  const cut = holes.map(h => h.getBoundingClientRect());
   for (const p of P) {
     if (still) { p.x = p.tx; p.y = p.ty; }
     else {
@@ -42,7 +44,8 @@ function draw(time) {
     }
     g.fillStyle = colours[p.c];
     const s = stage && p.c !== 3 ? (W > 900 ? 3.4 : 2.6) : 2.4; // data reads bolder inside a lab
-    g.fillRect(ox + p.x + Math.sin(time / 900 + p.ph) * amp, oy + p.y + Math.cos(time / 1100 + p.ph) * amp, s, s);
+    const x = ox + p.x + Math.sin(time / 900 + p.ph) * amp, y = oy + p.y + Math.cos(time / 1100 + p.ph) * amp;
+    if (!cut.some(r => x > r.left - s - 2 && x < r.right + 2 && y > r.top - s - 2 && y < r.bottom + 2)) g.fillRect(x, y, s, s);
   }
   requestAnimationFrame(draw);
 }

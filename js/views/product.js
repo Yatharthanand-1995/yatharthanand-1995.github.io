@@ -3,7 +3,7 @@ import { events, funnel, found, onChange, track } from '../session.js';
 
 const $ = id => document.getElementById(id);
 const plot = $('productPlot'), overlay = $('productLabels');
-const STEPS = ['Arrived', 'Opened a second tab', 'Used a control', 'Finished a lab', 'Reached contact'];
+const STEPS = ['Arrived', 'Used a control', 'Finished a lab', 'Opened a second tab', 'Reached contact'];
 
 const trees = {
   teams: { name: 'Weekly active teams', drivers: ['Activation', 'Engagement', 'Retention'], leaves: ['Setup done', 'First report', 'Sessions', 'Features used', 'Returning', 'Churn risk'],
@@ -26,13 +26,15 @@ function label(text, x, y, on) {
 function render() {
   const reached = funnel();
   if (mode === 'funnel') {
-    dots.show({ type: 'funnel', reached }, plot);
-    overlay.replaceChildren(...STEPS.map((t, i) => label((reached[i] ? '✓ ' : '') + t, .5, (i + .5) / 5, reached[i])));
+    const labels = STEPS.map((t, i) => label((reached[i] ? '✓ ' : '') + t, .5, (i + .5) / 5, reached[i]));
+    overlay.replaceChildren(...labels);
+    dots.show({ type: 'funnel', reached }, plot, labels);
     $('productTitle').textContent = 'Your visit as a funnel';
   } else {
     const t = trees[picked];
-    dots.show({ type: 'tree', nodes, links }, plot);
-    overlay.replaceChildren(...[t.name, ...t.drivers, ...t.leaves].map((s, i) => label(s, nodes[i][0], nodes[i][1], i === 0)));
+    const labels = [t.name, ...t.drivers, ...t.leaves].map((s, i) => label(s, nodes[i][0], nodes[i][1], i === 0));
+    overlay.replaceChildren(...labels);
+    dots.show({ type: 'tree', nodes, links }, plot, labels);
     $('productTitle').textContent = 'KPI tree';
   }
 }

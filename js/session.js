@@ -12,10 +12,11 @@ export function track(type, label) {
 }
 export function visit(name) { tabs.add(name); track('view', `opened ${name}`); }
 
-// the five funnel steps, in order
+// closed funnel: a step counts only once every step above it is done
 export function funnel() {
   const has = t => events.some(e => e.type === t);
-  return [true, tabs.size > 1, has('use'), has('done'), has('contact')];
+  let open = true;
+  return [true, has('use'), has('done'), tabs.size > 1, has('contact')].map(done => (open = open && done));
 }
 export function found(id, line) {
   if (findings.has(id)) return;
