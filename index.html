@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signal from noise</title>
+<meta name="description" content="Yatharth Anand, Data Analytics Lead. Career, results and projects.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: story column on the left, particle "chart" on the right; single dark theme by choice */
+:root{
+  --ink:#0d1226; --panel:#141b36; --line:#2a345c; --text:#eceef8; --mute:#9aa3c4; --signal:#ffb547; --cool:#6fd6c9;
+  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--text);font:400 16px/1.6 var(--body)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cool);outline-offset:3px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px clamp(16px,5vw,72px);background:var(--ink);border-bottom:1px solid var(--line)}
+header b{font:600 18px var(--display)}
+nav{display:flex;gap:18px;align-items:center;font-size:14px}
+nav a{text-decoration:none;color:var(--mute)}
+nav a:hover{color:var(--text)}
+button{font:inherit;color:inherit;background:none;cursor:pointer}
+.pill{border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px}
+.pill:hover,.pill[aria-pressed="true"]{border-color:var(--signal);color:var(--signal)}
+main{position:relative;z-index:1;padding:0 clamp(16px,5vw,72px)}
+section{min-height:88vh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:96px 0 48px;max-width:min(580px,100%);scroll-margin-top:0}
+@media(min-width:901px){section{max-width:46vw}}
+h1{font:400 clamp(40px,5.6vw,76px)/1.04 var(--display);text-wrap:balance}
+h1 em,h2 em{font-style:normal;color:var(--signal)}
+h2{font:600 clamp(28px,3.4vw,42px)/1.15 var(--display);text-wrap:balance}
+h3{font:600 19px/1.3 var(--display)}
+.lead{font-size:18px;color:var(--mute);max-width:52ch}
+.hint{font:400 13px var(--mono);color:var(--mute)}
+ol.path{list-style:none;border-left:2px solid var(--line)}
+ol.path li{position:relative;padding:0 0 22px 22px}
+ol.path li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--signal)}
+ol.path li:last-child{padding-bottom:0}
+ol.path p{color:var(--mute);font-size:15px}
+.when{font:400 13px var(--mono);color:var(--cool)!important}
+.contact a{overflow-wrap:anywhere}
+.stats{display:grid;gap:10px}
+.stat{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:16px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:rgba(20,27,54,.9)}
+.stat strong{font:600 28px/1.1 var(--display);color:var(--signal);font-variant-numeric:tabular-nums}
+.stat span{font-size:15px}
+.stat small{display:block;color:var(--mute);font-size:13px}
+.stat:hover,.stat[aria-pressed="true"]{border-color:var(--signal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.group{display:grid;gap:8px}
+.group h3{font:500 14px var(--body);color:var(--mute)}
+.chips span{border:1px solid var(--line);border-radius:6px;padding:5px 11px;background:var(--panel);font-size:14px}
+article{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px}
+article p{color:var(--mute)}
+.answer{border-left:3px solid var(--signal);padding:4px 0 4px 16px;min-height:5em}
+.contact{display:grid;gap:8px}
+footer{position:relative;z-index:1;padding:24px clamp(16px,5vw,72px);border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(max-width:900px){canvas{opacity:.28}}
+@media(max-width:640px){nav a{display:none}.stat{grid-template-columns:1fr;gap:4px}}
+body.quick canvas{display:none}
+body.quick section{min-height:0;max-width:760px;margin:0 auto;padding:40px 0 0}
+body.quick section:first-child{padding-top:96px}
+body.quick .hint,body.quick #ask{display:none}
+body.quick main{padding-bottom:48px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="dots" aria-hidden="true"></canvas>
+<header>
+  <b>Yatharth Anand</b>
+  <nav aria-label="Sections">
+    <a href="#journey">Journey</a><a href="#impact">Impact</a><a href="#work">Work</a><a href="#contact">Contact</a>
+    <button class="pill" id="quick" aria-pressed="false">Quick view</button>
+  </nav>
+</header>
+
+<main>
+<section id="top" data-shape="noise">
+  <h1>I turn messy data into <em>decisions.</em></h1>
+  <p class="lead">Data Analytics Lead at Gartner with 7+ years in analytics. I build forecasts, pricing logic and programmes that teams act on, and I care who is accountable when AI gets it wrong.</p>
+  <p class="hint">Scroll to watch the noise become a signal. Move your cursor to stir it.</p>
+</section>
+
+<section id="journey" data-shape="signal">
+  <h2>From circuits to <em>decisions</em></h2>
+  <ol class="path">
+    <li><h3>B.Tech, Electronics and Communication</h3><p class="when">Shaheed Bhagat Singh State Technical Campus, Ferozepur · 2013–2017</p><p>First Division with Distinction. Mathematics, programming and systems thinking.</p></li>
+    <li><h3>Telematics training, JCB India</h3><p>Studied how devices in machines send location and performance data.</p></li>
+    <li><h3>MBA, Finance and Marketing</h3><p class="when">Rukmini Devi Institute of Advanced Studies (GGSIP University) · 2017–2019</p><p>Learned how organisations turn information into commercial decisions.</p></li>
+    <li><h3>Grofers (now Blinkit)</h3><p class="when">Assistant Manager · Apr 2019 – Aug 2021</p><p>Led a team of 5 analysts across pricing, customer savings and product performance.</p></li>
+    <li><h3>Gartner, Data Analytics Lead</h3><p class="when">Aug 2021 – present · Gurgaon</p><p>Product KPIs, Power BI dashboards, forecasting, retention and AI adoption.</p></li>
+  </ol>
+</section>
+
+<section id="impact" data-shape="text:1000+">
+  <h2>Results you can <em>count</em></h2>
+  <p class="hint">Select a result and the dots will spell it out.</p>
+  <div class="stats">
+    <button class="stat" data-shape="text:1000+" aria-pressed="true"><strong>1,000+</strong><span>associates supported by forecasting and target-setting frameworks I developed<small>Gartner</small></span></button>
+    <button class="stat" data-shape="text:+9 pts" aria-pressed="false"><strong>+9 pts</strong><span>about 9 points of retention, with the Engaging the Unengaged programme I led<small>Gartner, Program of the Year 2025</small></span></button>
+    <button class="stat" data-shape="text:200+" aria-pressed="false"><strong>200+ hrs</strong><span>saved a year through process automation, with manual report preparation down about 40%<small>Gartner</small></span></button>
+    <button class="stat" data-shape="text:₹70L" aria-pressed="false"><strong>₹60–70L</strong><span>cut from annual losses with near-expiry pricing logic<small>Grofers</small></span></button>
+    <button class="stat" data-shape="text:10%+" aria-pressed="false"><strong>10%+</strong><span>customer savings at checkout through Savings Genie, without hurting margins<small>Grofers</small></span></button>
+  </div>
+</section>
+
+<section id="toolkit" data-shape="clusters">
+  <h2>What I work <em>with</em></h2>
+  <div class="group"><h3>BI and data</h3><div class="chips"><span>Power BI</span><span>DAX</span><span>SQL</span><span>Data modelling</span><span>Advanced Excel</span></div></div>
+  <div class="group"><h3>Analytics</h3><div class="chips"><span>Product analytics</span><span>KPI frameworks</span><span>Forecasting</span><span>Statistical analysis</span><span>Retention analytics</span></div></div>
+  <div class="group"><h3>AI and automation</h3><div class="chips"><span>Generative AI</span><span>Microsoft Copilot</span><span>Genei</span><span>Workflow automation</span></div></div>
+  <div class="group"><h3>Programming</h3><div class="chips"><span>Python</span><span>FastAPI</span><span>React</span><span>TypeScript</span></div></div>
+  <div class="group"><h3>Leading</h3><div class="chips"><span>Cross-functional programmes</span><span>Stakeholder management</span><span>Executive storytelling</span><span>Mentoring</span></div></div>
+  <div class="group"><h3>DeepLearning.AI courses</h3><div class="chips"><span>Prompt Engineering for Developers</span><span>LangChain: Chat with Your Data</span><span>AI Python for Beginners</span></div></div>
+</section>
+
+<section id="work" data-shape="grid">
+  <h2>Questions I <em>answered</em></h2>
+  <article>
+    <h3>Which clients are drifting away, and who should act?</h3>
+    <p>Led Engaging the Unengaged, bringing sales, service and automation teams around an early-warning framework. Retention rose 9 percentage points.</p>
+  </article>
+  <article>
+    <h3>What price saves stock that is about to expire?</h3>
+    <p>Built pricing logic for near-expiry products at Grofers, cutting annual losses by ₹60–70 lakh.</p>
+  </article>
+  <article>
+    <h3>Can a stock score explain itself?</h3>
+    <p>Designed a six-agent scoring platform on my own, covering fundamentals, momentum, quality, sentiment, institutional flow and earnings quality. Tested with five-year point-in-time backtesting and built to be explainable.</p>
+  </article>
+  <article>
+    <h3>Can anyone fill in a government form in their own language?</h3>
+    <p>Built a Chrome extension that helps people complete forms in their regional language.</p>
+  </article>
+</section>
+
+<section id="ask" data-shape="text:?">
+  <h2>Ask <em>me</em></h2>
+  <div class="chips">
+    <button class="pill" data-q="why" aria-pressed="true">Why hire you?</button>
+    <button class="pill" data-q="best" aria-pressed="false">Your proudest work?</button>
+    <button class="pill" data-q="next" aria-pressed="false">What next?</button>
+  </div>
+  <p class="answer" id="answer" aria-live="polite">I connect the technical and the commercial. An engineering degree, an MBA and analytics work in e-commerce and research advisory let me build the model and explain the decision.</p>
+</section>
+
+<section id="contact" data-shape="text:Hello">
+  <h2>Let's <em>talk</em></h2>
+  <p class="lead">I am interested in AI product and technology strategy, where data protection, reliability and accountability are built into product decisions.</p>
+  <div class="contact">
+    <p>Email: <a href="mailto:yatharth.anand@hotmail.com">yatharth.anand@hotmail.com</a></p>
+    <p>LinkedIn: <a href="https://www.linkedin.com/in/yatharth-anand-150056a7" target="_blank" rel="noopener">linkedin.com/in/yatharth-anand-150056a7</a></p>
+  </div>
+</section>
+</main>
+<footer>Yatharth Anand</footer>
+
+<script>
+const cv=document.getElementById('dots'),g=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,P=[],shape='noise',mx=-999,my=-999;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function area(){return W>900?{x:W*.54,y:H*.16,w:W*.42,h:H*.68}:{x:W*.05,y:H*.2,w:W*.9,h:H*.6}}
+function targets(s,n){
+  const a=area(),out=[];
+  if(s==='signal'){
+    for(let i=0;i<n;i++){
+      const node=i%3===0, k=node?Math.floor(Math.random()*5)/4:Math.random();
+      const x=a.x+k*a.w, y=a.y+a.h*(.88-.72*k)+Math.sin(k*11)*a.h*.05;
+      const r=node?Math.sqrt(Math.random())*18:rnd(0,4), t=rnd(0,7);
+      out.push([x+Math.cos(t)*r,y+Math.sin(t)*r,1]);
+    }
+  }else if(s==='clusters'){
+    const c=[[.28,.25],[.74,.33],[.3,.73],[.72,.77]],R=Math.min(a.w,a.h)*.17;
+    for(let i=0;i<n;i++){
+      const k=i%4,r=Math.sqrt(Math.random())*R,t=rnd(0,7);
+      out.push([a.x+c[k][0]*a.w+Math.cos(t)*r,a.y+c[k][1]*a.h+Math.sin(t)*r,k<3?1:2]);
+    }
+  }else if(s==='grid'){
+    const cols=Math.ceil(Math.sqrt(n)),sz=Math.min(a.w,a.h);
+    for(let i=0;i<n;i++)out.push([a.x+(a.w-sz)/2+(i%cols)/cols*sz,a.y+(a.h-sz)/2+Math.floor(i/cols)/cols*sz,(i%cols+Math.floor(i/cols))%9===0?1:0]);
+  }else if(s.startsWith('text:')){
+    const str=s.slice(5),o=document.createElement('canvas'),w=o.width=Math.round(a.w),h=o.height=Math.round(a.h),c=o.getContext('2d');
+    let f=Math.min(h*.7,260);c.font=`700 ${f}px Arial, sans-serif`;
+    f=Math.min(f,f*w*.94/c.measureText(str).width);
+    c.font=`700 ${f}px Arial, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(str,w/2,h/2);
+    const d=c.getImageData(0,0,w,h).data,pts=[];
+    for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4)if(d[(y*w+x)*4+3]>128)pts.push([x,y]);
+    for(let i=0;i<n;i++){const p=pts[Math.floor(i*pts.length/n)]||[w/2,h/2];out.push([a.x+p[0],a.y+p[1],1])}
+  }else{
+    for(let i=0;i<n;i++)out.push([rnd(0,W),rnd(0,H),Math.random()<.06?1:0]);
+  }
+  return out;
+}
+function form(s){
+  shape=s;
+  const t=targets(s,P.length);
+  P.forEach((p,i)=>{p.tx=t[i][0];p.ty=t[i][1];p.c=t[i][2];if(still){p.x=p.tx;p.y=p.ty}});
+  if(still)draw(0);
+}
+function size(){
+  const d=Math.min(devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+  const n=W>900?1100:500;
+  while(P.length<n)P.push({x:rnd(0,W),y:rnd(0,H),ph:rnd(0,7)});
+  P.length=n;form(shape);
+}
+const col=['#55618f','#ffb547','#6fd6c9'];
+function draw(time){
+  g.clearRect(0,0,W,H);
+  const amp=still?0:(shape==='noise'?14:1.8);
+  for(const p of P){
+    if(!still){
+      p.x+=(p.tx-p.x)*.06;p.y+=(p.ty-p.y)*.06;
+      const dx=p.x-mx,dy=p.y-my,q=dx*dx+dy*dy;
+      if(q<8100&&q>0){const f=(1-Math.sqrt(q)/90)*9/Math.sqrt(q);p.x+=dx*f;p.y+=dy*f}
+    }
+    g.fillStyle=col[p.c];
+    g.fillRect(p.x+Math.sin(time/900+p.ph)*amp,p.y+Math.cos(time/1100+p.ph)*amp,2.4,2.4);
+  }
+}
+function loop(t){draw(t);requestAnimationFrame(loop)}
+
+const sections=[...document.querySelectorAll('section')];
+let current=null;
+function track(){
+  let best=sections[0];
+  for(const s of sections)if(s.getBoundingClientRect().top<innerHeight*.5)best=s;
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)best=sections.at(-1);
+  if(best!==current){
+    current=best;
+    const picked=best.querySelector('.stat[aria-pressed="true"]');
+    form((picked||best).dataset.shape);
+  }
+}
+function press(list,on){list.forEach(b=>b.setAttribute('aria-pressed',b===on))}
+const stats=[...document.querySelectorAll('.stat')];
+stats.forEach(b=>b.addEventListener('click',()=>{press(stats,b);form(b.dataset.shape)}));
+const answers={
+  why:'I connect the technical and the commercial. An engineering degree, an MBA and analytics work in e-commerce and research advisory let me build the model and explain the decision.',
+  best:'Engaging the Unengaged. It got sales, service and automation teams working from one early-warning view, lifted retention by 9 points and was named Program of the Year in 2025.',
+  next:'AI product and technology strategy: helping organisations adopt AI with data protection, reliability and accountability built in from the start.'
+};
+const qs=[...document.querySelectorAll('[data-q]')];
+qs.forEach(b=>b.addEventListener('click',()=>{press(qs,b);document.getElementById('answer').textContent=answers[b.dataset.q]}));
+const quick=document.getElementById('quick');
+quick.addEventListener('click',()=>{
+  const on=document.body.classList.toggle('quick');
+  quick.setAttribute('aria-pressed',on);quick.textContent=on?'Story view':'Quick view';
+  scrollTo({top:0,behavior:'instant'});current=null;track();
+});
+addEventListener('scroll',track,{passive:true});
+addEventListener('resize',size);
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+addEventListener('pointerleave',()=>{mx=my=-999});
+size();track();
+if(!still)requestAnimationFrame(loop);
+document.fonts&&document.fonts.ready.then(()=>form(shape));
+</script>
+</body>
+</html>
